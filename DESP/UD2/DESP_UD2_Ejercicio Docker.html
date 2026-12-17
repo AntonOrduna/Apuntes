@@ -1,0 +1,830 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica Docker - Apache y Docker Compose</title>
+    <link rel="stylesheet" href="../../css/estilos.css">
+</head>
+<body>
+
+<div class="container">
+<main class="content">
+
+<h1 class="document-title">Práctica: Despliegue de servidores Apache con Docker Compose</h1>
+<p class="document-subtitle">
+    Administración de contenedores, configuración de servicios web y despliegue HTTPS
+</p>
+
+<section>
+<h2>Introducción</h2>
+
+<p>
+En esta práctica se trabajará con Docker Compose para desplegar y
+administrar dos servidores web Apache independientes dentro de
+contenedores Docker.
+</p>
+
+<p>
+La práctica se divide en tres ejercicios progresivos. Se comenzará
+desplegando dos servicios web, posteriormente se personalizarán
+sus configuraciones mediante Dockerfile y, finalmente, se habilitará
+el acceso HTTPS mediante certificados autofirmados.
+</p>
+
+<div class="info">
+<strong>Objetivo general:</strong>
+Desplegar una infraestructura web formada por dos servidores Apache
+independientes, utilizando Docker Compose, imágenes personalizadas,
+ficheros de configuración y conexiones HTTPS.
+</div>
+</section>
+
+<section>
+<h2>Preparación del entorno</h2>
+
+<h3>1. Comprobar la instalación de Docker</h3>
+
+<pre><code>docker --version
+docker compose version</code></pre>
+
+<h3>2. Crear el directorio del proyecto</h3>
+
+<pre><code>mkdir practica-apache-compose
+cd practica-apache-compose</code></pre>
+
+<h3>3. Estructura del proyecto</h3>
+
+<p>Durante los ejercicios se construirá progresivamente esta estructura:</p>
+
+<pre><code>practica-apache-compose/
+│
+├── compose.yaml
+│
+├── tienda/
+│   ├── Dockerfile
+│   ├── apache/
+│   │   └── tienda.conf
+│   └── html/
+│       └── index.html
+│
+└── empresa/
+    ├── Dockerfile
+    ├── apache/
+    │   └── empresa.conf
+    ├── ssl/
+    │   ├── empresa.crt
+    │   └── empresa.key
+    └── html/
+        └── index.html</code></pre>
+
+<div class="warning">
+No es necesario crear todos los directorios al principio.
+Se irán creando según se necesiten en cada ejercicio.
+</div>
+</section>
+
+<hr>
+
+<section>
+<h2>Ejercicio 1. Despliegue de dos servidores Apache con Docker Compose</h2>
+
+<p><strong>Objetivo:</strong> crear una infraestructura con dos servicios Apache independientes utilizando un único archivo Docker Compose.</p>
+
+<p>La empresa dispone de dos sitios web:</p>
+
+<ul>
+<li><strong>Tienda:</strong> página web comercial.</li>
+<li><strong>Empresa:</strong> página web corporativa.</li>
+</ul>
+
+<p>Cada servicio debe ejecutarse en su propio contenedor y publicar un puerto diferente del equipo anfitrión.</p>
+
+<h3>1. Crear la estructura de directorios</h3>
+
+<pre><code>mkdir -p tienda/html
+mkdir -p empresa/html</code></pre>
+
+<h3>2. Crear la página web de la tienda</h3>
+
+<p>Crea <code>tienda/html/index.html</code> con el siguiente contenido:</p>
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Tienda&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Bienvenido a nuestra tienda&lt;/h1&gt;
+    &lt;p&gt;Servidor Apache de la tienda.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h3>3. Crear la página web de la empresa</h3>
+
+<p>Crea <code>empresa/html/index.html</code>:</p>
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Empresa&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Bienvenido a nuestra empresa&lt;/h1&gt;
+    &lt;p&gt;Servidor Apache corporativo.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h3>4. Crear el archivo compose.yaml</h3>
+
+<p>
+En el directorio principal crea <code>compose.yaml</code>.
+Docker Compose permite definir varios servicios dentro de un
+mismo archivo.
+</p>
+
+<div class="example">
+<span class="block-label">Ejemplo de configuración</span>
+<pre><code>services:
+  tienda:
+    image: httpd:2.4
+    ports:
+      - "8081:80"
+
+  empresa:
+    image: httpd:2.4
+    ports:
+      - "8082:80"</code></pre>
+</div>
+
+<div class="info">
+<strong>Pista: publicación de puertos</strong>
+<pre><code>PUERTO_HOST:PUERTO_CONTENEDOR</code></pre>
+Apache escucha en el puerto 80 dentro de cada contenedor.
+Desde el equipo anfitrión se accederá a cada servicio utilizando
+un puerto diferente.
+</div>
+
+<h3>5. Levantar los servicios</h3>
+
+<pre><code>docker compose up -d</code></pre>
+
+<p>La opción <code>-d</code> permite ejecutar los contenedores en segundo plano.</p>
+
+<h3>6. Comprobar los contenedores</h3>
+
+<pre><code>docker compose ps
+docker ps</code></pre>
+
+<h3>7. Acceder a los sitios web</h3>
+
+<ul>
+<li>Tienda: <code>http://localhost:8081</code></li>
+<li>Empresa: <code>http://localhost:8082</code></li>
+</ul>
+
+<div class="success">
+<strong>Resultado esperado:</strong>
+Los dos sitios web deben mostrarse correctamente y cada uno
+debe presentar su propio contenido.
+</div>
+
+<h3>8. Gestión de los servicios</h3>
+
+<pre><code># Detener los servicios
+docker compose stop
+
+# Volver a iniciarlos
+docker compose start
+
+# Consultar los registros
+docker compose logs
+
+# Consultar los registros de tienda
+docker compose logs tienda
+
+# Detener y eliminar los contenedores
+docker compose down</code></pre>
+
+<h3>Actividades del ejercicio 1</h3>
+
+<ol>
+<li>Desplegar los dos servidores Apache.</li>
+<li>Comprobar que cada uno utiliza un puerto diferente.</li>
+<li>Acceder a ambas páginas desde el navegador.</li>
+<li>Detener únicamente el servicio tienda y comprobar que empresa sigue funcionando.</li>
+<li>Volver a iniciar tienda.</li>
+<li>Consultar los registros de los dos contenedores.</li>
+</ol>
+</section>
+
+<hr>
+
+<section>
+<h2>Ejercicio 2. Personalización de Apache mediante Dockerfile y copia de configuraciones</h2>
+
+<p><strong>Objetivo:</strong> crear imágenes Docker personalizadas para cada servidor Apache, incorporando automáticamente los ficheros de configuración y las páginas web.</p>
+
+<p>
+En el ejercicio anterior se utilizaron imágenes oficiales de Apache.
+Ahora se construirán imágenes propias mediante Dockerfile.
+</p>
+
+<div class="info">
+<strong>Concepto importante: COPY</strong>
+<p>
+La instrucción <code>COPY</code> permite copiar archivos y directorios
+del equipo anfitrión al sistema de archivos de la imagen durante
+su construcción.
+</p>
+<p>
+Los archivos estarán incluidos en la imagen y disponibles
+cuando se cree el contenedor.
+</p>
+</div>
+
+<h3>1. Crear los Dockerfile</h3>
+
+<p>Crea un archivo llamado <code>Dockerfile</code> dentro del directorio <code>tienda</code>.</p>
+
+<div class="example">
+<span class="block-label">Pista: Dockerfile de tienda</span>
+<pre><code>FROM php:8.3-apache
+
+# Copiar el contenido de la web
+COPY html/ /var/www/html/
+
+# Copiar la configuración de Apache
+COPY apache/tienda.conf /etc/apache2/sites-available/000-default.conf
+
+# Habilitar módulos de Apache
+RUN a2enmod rewrite headers</code></pre>
+</div>
+
+<p>
+Utiliza una estructura equivalente para crear el Dockerfile
+de empresa, adaptando las rutas de los archivos.
+</p>
+
+<h3>2. Crear los directorios de configuración</h3>
+
+<pre><code>mkdir -p tienda/apache
+mkdir -p empresa/apache</code></pre>
+
+<h3>3. Crear la configuración de Apache para tienda</h3>
+
+<p>Crea <code>tienda/apache/tienda.conf</code>.</p>
+
+<div class="example">
+<span class="block-label">Ejemplo de VirtualHost</span>
+<pre><code>&lt;VirtualHost *:80&gt;
+
+    ServerName tienda.local
+
+    DocumentRoot /var/www/html
+
+    &lt;Directory /var/www/html&gt;
+        AllowOverride All
+        Require all granted
+    &lt;/Directory&gt;
+
+    ErrorLog ${APACHE_LOG_DIR}/tienda-error.log
+    CustomLog ${APACHE_LOG_DIR}/tienda-access.log combined
+
+&lt;/VirtualHost&gt;</code></pre>
+</div>
+
+<div class="info">
+<strong>Recuerda:</strong>
+El bloque <code>VirtualHost</code> permite definir la configuración
+de un sitio web en Apache. Establece el nombre del servidor,
+el directorio de documentos y los permisos de acceso.
+</div>
+
+<h3>4. Crear la configuración de Apache para empresa</h3>
+
+<p>
+Crea <code>empresa/apache/empresa.conf</code>.
+Utiliza como referencia la configuración anterior, pero cambia
+el nombre del servidor y los nombres de los registros.
+</p>
+
+<h3>5. Modificar Docker Compose</h3>
+
+<p>
+Los servicios dejarán de utilizar directamente la imagen oficial.
+Cada uno construirá su propia imagen a partir de su Dockerfile.
+</p>
+
+<div class="example">
+<span class="block-label">Pista: configuración de build</span>
+<pre><code>services:
+
+  tienda:
+    build: ./tienda
+    container_name: apache_tienda
+    ports:
+      - "8081:80"
+
+  empresa:
+    build: ./empresa
+    container_name: apache_empresa
+    ports:
+      - "8082:80"</code></pre>
+</div>
+
+<div class="info">
+<strong>Concepto: contexto de construcción</strong>
+<p>
+La ruta indicada en <code>build</code> representa el contexto
+de construcción. Docker buscará el Dockerfile y los archivos
+que se necesiten copiar dentro de ese directorio.
+</p>
+</div>
+
+<h3>6. Construir las imágenes y levantar los servicios</h3>
+
+<pre><code>docker compose up -d --build</code></pre>
+
+<p>Comprueba las imágenes creadas:</p>
+
+<pre><code>docker images</code></pre>
+
+<h3>7. Comprobar que se han copiado los archivos</h3>
+
+<pre><code># Comprobar los archivos de la tienda
+docker exec -it apache_tienda ls -l /var/www/html
+
+# Comprobar la configuración
+docker exec -it apache_tienda cat \
+/etc/apache2/sites-available/000-default.conf</code></pre>
+
+<p>Repite las comprobaciones para el contenedor empresa.</p>
+
+<div class="info">
+<strong>Pista: docker exec</strong>
+<p>
+Permite ejecutar instrucciones dentro de un contenedor
+que ya está en funcionamiento.
+</p>
+<pre><code>docker exec -it NOMBRE_CONTENEDOR bash</code></pre>
+</div>
+
+<h3>8. Comprobar la configuración de Apache</h3>
+
+<pre><code>docker exec -it apache_tienda apachectl configtest</code></pre>
+
+<p>Si la configuración es correcta, Apache devolverá:</p>
+
+<pre><code>Syntax OK</code></pre>
+
+<h3>9. Comprobar los resultados</h3>
+
+<ul>
+<li>Acceder a tienda mediante el puerto 8081.</li>
+<li>Acceder a empresa mediante el puerto 8082.</li>
+<li>Modificar el contenido de las páginas HTML.</li>
+<li>Reconstruir las imágenes con <code>--build</code>.</li>
+<li>Comprobar que los nuevos archivos aparecen en los contenedores.</li>
+</ul>
+
+<div class="warning">
+Si modificas un archivo que se copia mediante Dockerfile,
+es necesario reconstruir la imagen para incorporar los cambios.
+</div>
+
+<h3>Actividades del ejercicio 2</h3>
+
+<ol>
+<li>Crear dos Dockerfile independientes.</li>
+<li>Copiar las páginas web al directorio <code>/var/www/html</code>.</li>
+<li>Copiar los archivos de configuración de Apache.</li>
+<li>Habilitar los módulos <code>rewrite</code> y <code>headers</code>.</li>
+<li>Construir las imágenes personalizadas.</li>
+<li>Comprobar desde el interior de los contenedores que los archivos están presentes.</li>
+<li>Modificar una página y reconstruir la imagen para comprobar el funcionamiento de COPY.</li>
+</ol>
+</section>
+
+<hr>
+
+<section>
+<h2>Ejercicio 3. Instalación y configuración de HTTPS mediante SSL</h2>
+
+<p><strong>Objetivo:</strong> habilitar HTTPS en los servidores Apache utilizando el módulo SSL y certificados autofirmados.</p>
+
+<p>
+Hasta ahora los sitios web funcionan mediante HTTP.
+En este ejercicio se configurará el acceso cifrado mediante HTTPS.
+</p>
+
+<h3>1. Comprender los elementos necesarios</h3>
+
+<p>Para habilitar HTTPS se necesitan tres elementos principales:</p>
+
+<ul>
+<li><strong>mod_ssl:</strong> módulo de Apache que permite gestionar conexiones SSL/TLS.</li>
+<li><strong>Certificado:</strong> archivo que contiene información sobre la identidad del servidor.</li>
+<li><strong>Clave privada:</strong> archivo utilizado para las operaciones criptográficas del servidor.</li>
+</ul>
+
+<div class="info">
+<strong>Concepto importante:</strong>
+<p>
+En esta práctica se utilizarán certificados autofirmados.
+El navegador podrá mostrar una advertencia porque no han sido
+emitidos por una autoridad certificadora de confianza.
+</p>
+</div>
+
+<h3>2. Crear los directorios SSL</h3>
+
+<pre><code>mkdir -p empresa/ssl</code></pre>
+
+<h3>3. Generar el certificado y la clave privada</h3>
+
+<p>
+Para generar certificados se utilizará OpenSSL.
+Comprueba si está instalado en Debian:
+</p>
+
+<pre><code>openssl version</code></pre>
+
+<p>Si no está instalado, puedes instalarlo en el equipo anfitrión:</p>
+
+<pre><code>sudo apt update
+sudo apt install openssl</code></pre>
+
+<p>Genera el certificado y la clave privada:</p>
+
+<pre><code>openssl req -x509 -nodes -days 365 \
+-newkey rsa:2048 \
+-keyout empresa/ssl/empresa.key \
+-out empresa/ssl/empresa.crt</code></pre>
+
+<div class="info">
+<strong>Significado de los parámetros:</strong>
+<ul>
+<li><code>-x509</code>: genera un certificado autofirmado.</li>
+<li><code>-nodes</code>: genera la clave privada sin cifrar mediante contraseña.</li>
+<li><code>-days 365</code>: establece la validez del certificado.</li>
+<li><code>-newkey rsa:2048</code>: crea una nueva clave RSA.</li>
+<li><code>-keyout</code>: indica dónde guardar la clave privada.</li>
+<li><code>-out</code>: indica dónde guardar el certificado.</li>
+</ul>
+</div>
+
+<p>
+Durante la generación se solicitarán varios datos. Introduce,
+entre otros, el nombre de la organización y el nombre del servidor.
+</p>
+
+<p>Comprueba los archivos creados:</p>
+
+<pre><code>ls -l empresa/ssl/</code></pre>
+
+<h3>4. Modificar el Dockerfile de empresa</h3>
+
+<p>
+El contenedor debe disponer del módulo SSL y de los certificados.
+Para ello hay que modificar el Dockerfile de empresa.
+</p>
+
+<p>
+En primer lugar, prepara el directorio donde se almacenarán
+los certificados. Después, copia el certificado y la clave privada
+desde el equipo anfitrión al contenedor.
+</p>
+
+<div class="example">
+<span class="block-label">Dockerfile de empresa: configuración SSL</span>
+<pre><code>FROM php:8.3-apache
+
+# Copiar la página web
+COPY html/ /var/www/html/
+
+# Copiar la configuración de Apache
+COPY apache/empresa.conf /etc/apache2/sites-available/000-default.conf
+
+# Crear el directorio para almacenar los certificados
+RUN mkdir -p /etc/apache2/ssl
+
+# Copiar el certificado y la clave privada
+COPY ssl/empresa.crt /etc/apache2/ssl/empresa.crt
+COPY ssl/empresa.key /etc/apache2/ssl/empresa.key
+
+# Establecer permisos de la clave privada
+RUN chmod 600 /etc/apache2/ssl/empresa.key
+
+# Habilitar módulos de Apache
+RUN a2enmod ssl rewrite headers</code></pre>
+</div>
+
+<div class="warning">
+<strong>Importante: orden de las instrucciones</strong>
+<p>
+La instrucción <code>RUN mkdir -p /etc/apache2/ssl</code>
+debe ejecutarse antes de los dos comandos <code>COPY</code>.
+De esta forma, el directorio de destino existe cuando Docker
+intenta copiar los certificados.
+</p>
+<p>
+La instrucción <code>chmod 600</code> restringe el acceso
+a la clave privada para proteger su contenido.
+</p>
+</div>
+
+<h3>5. Crear la configuración HTTPS</h3>
+
+<p>
+Modifica el archivo <code>empresa/apache/empresa.conf</code>.
+Además del VirtualHost HTTP, debes añadir otro VirtualHost
+para que Apache atienda conexiones HTTPS en el puerto 443.
+</p>
+
+<div class="example">
+<span class="block-label">Configuración del VirtualHost HTTPS</span>
+<pre><code>&lt;VirtualHost *:443&gt;
+
+    ServerName empresa.local
+
+    DocumentRoot /var/www/html
+
+    SSLEngine on
+
+    SSLCertificateFile /etc/apache2/ssl/empresa.crt
+
+    SSLCertificateKeyFile /etc/apache2/ssl/empresa.key
+
+    &lt;Directory /var/www/html&gt;
+        AllowOverride All
+        Require all granted
+    &lt;/Directory&gt;
+
+    ErrorLog ${APACHE_LOG_DIR}/ssl-error.log
+    CustomLog ${APACHE_LOG_DIR}/ssl-access.log combined
+
+&lt;/VirtualHost&gt;</code></pre>
+</div>
+
+<div class="info">
+<strong>Recuerda:</strong>
+<ul>
+<li><code>SSLEngine on</code> activa SSL en el VirtualHost.</li>
+<li><code>SSLCertificateFile</code> indica la ruta del certificado.</li>
+<li><code>SSLCertificateKeyFile</code> indica la ruta de la clave privada.</li>
+<li><code>VirtualHost *:443</code> configura el servidor para HTTPS.</li>
+</ul>
+</div>
+
+<p>
+No elimines el VirtualHost del puerto 80: empresa debe continuar
+respondiendo mediante HTTP.
+</p>
+
+<h3>6. Modificar Docker Compose</h3>
+
+<p>
+El puerto 443 del contenedor debe publicarse en el equipo anfitrión.
+Modifica el servicio empresa:
+</p>
+
+<div class="example">
+<span class="block-label">Configuración del servicio empresa</span>
+<pre><code>empresa:
+  build: ./empresa
+  container_name: apache_empresa
+  ports:
+    - "8082:80"
+    - "8443:443"</code></pre>
+</div>
+
+<p>La correspondencia de puertos será:</p>
+
+<ul>
+<li>8082 del anfitrión → 80 del contenedor.</li>
+<li>8443 del anfitrión → 443 del contenedor.</li>
+</ul>
+
+<h3>7. Reconstruir y levantar los servicios</h3>
+
+<p>
+Después de modificar el Dockerfile y la configuración de Apache,
+reconstruye la imagen:
+</p>
+
+<pre><code>docker compose up -d --build</code></pre>
+
+<h3>8. Comprobar que SSL está habilitado</h3>
+
+<p>Ejecuta dentro del contenedor:</p>
+
+<pre><code>docker exec -it apache_empresa apachectl -M</code></pre>
+
+<p>Busca en el resultado el módulo:</p>
+
+<pre><code>ssl_module (shared)</code></pre>
+
+<p>Comprueba también la configuración:</p>
+
+<pre><code>docker exec -it apache_empresa apachectl configtest</code></pre>
+
+<p>El resultado esperado es:</p>
+
+<pre><code>Syntax OK</code></pre>
+
+<h3>9. Acceder mediante HTTPS</h3>
+
+<p>Abre el navegador y accede a:</p>
+
+<pre><code>https://localhost:8443</code></pre>
+
+<p>
+El navegador mostrará una advertencia de seguridad debido a
+que el certificado es autofirmado. Para esta práctica puedes
+continuar y comprobar que la página se muestra mediante HTTPS.
+</p>
+
+<div class="success">
+<strong>Resultado esperado:</strong>
+<p>
+El servidor empresa debe responder mediante HTTP y HTTPS.
+La conexión HTTPS utilizará el certificado instalado en el
+contenedor.
+</p>
+</div>
+
+<h3>10. Comprobaciones adicionales</h3>
+
+<p>Comprueba la respuesta HTTPS desde la terminal:</p>
+
+<pre><code>curl -k https://localhost:8443</code></pre>
+
+<p>
+La opción <code>-k</code> permite realizar la conexión sin
+validar la confianza del certificado autofirmado.
+</p>
+
+<p>También puedes consultar la información del certificado:</p>
+
+<pre><code>openssl x509 -in empresa/ssl/empresa.crt -text -noout</code></pre>
+
+<h3>Actividades del ejercicio 3</h3>
+
+<ol>
+<li>Generar un certificado autofirmado y su clave privada.</li>
+<li>Crear el directorio de certificados dentro del contenedor mediante Dockerfile.</li>
+<li>Copiar ambos archivos al contenedor mediante Dockerfile.</li>
+<li>Establecer permisos adecuados para la clave privada.</li>
+<li>Habilitar el módulo SSL de Apache.</li>
+<li>Crear un VirtualHost para el puerto 443.</li>
+<li>Publicar el puerto HTTPS mediante Docker Compose.</li>
+<li>Reconstruir la imagen y levantar los servicios.</li>
+<li>Comprobar que Apache tiene habilitado SSL.</li>
+<li>Acceder al servidor empresa mediante HTTPS.</li>
+<li>Verificar la conexión utilizando curl.</li>
+</ol>
+
+</section>
+
+<hr>
+
+<section>
+<h2>Resumen de comandos utilizados</h2>
+
+<table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Utilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker compose up -d</code></td>
+<td>Levantar los servicios en segundo plano.</td>
+</tr>
+<tr>
+<td><code>docker compose up -d --build</code></td>
+<td>Reconstruir las imágenes y levantar los servicios.</td>
+</tr>
+<tr>
+<td><code>docker compose ps</code></td>
+<td>Consultar el estado de los servicios.</td>
+</tr>
+<tr>
+<td><code>docker compose logs</code></td>
+<td>Consultar los registros.</td>
+</tr>
+<tr>
+<td><code>docker compose stop</code></td>
+<td>Detener los servicios.</td>
+</tr>
+<tr>
+<td><code>docker compose down</code></td>
+<td>Detener y eliminar los contenedores.</td>
+</tr>
+<tr>
+<td><code>docker exec -it</code></td>
+<td>Ejecutar comandos dentro de un contenedor.</td>
+</tr>
+<tr>
+<td><code>docker images</code></td>
+<td>Consultar las imágenes disponibles.</td>
+</tr>
+<tr>
+<td><code>apachectl configtest</code></td>
+<td>Comprobar la configuración de Apache.</td>
+</tr>
+<tr>
+<td><code>apachectl -M</code></td>
+<td>Consultar los módulos cargados en Apache.</td>
+</tr>
+<tr>
+<td><code>openssl req</code></td>
+<td>Generar certificados autofirmados.</td>
+</tr>
+<tr>
+<td><code>curl -k</code></td>
+<td>Probar una conexión HTTPS sin validar el certificado.</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>Resultado final de la práctica</h2>
+
+<p>
+Al finalizar los tres ejercicios, la infraestructura deberá
+disponer de los siguientes servicios:
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto HTTP</th>
+<th>Puerto HTTPS</th>
+<th>Imagen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tienda</td>
+<td>8081</td>
+<td>—</td>
+<td>Personalizada</td>
+</tr>
+<tr>
+<td>Empresa</td>
+<td>8082</td>
+<td>8443</td>
+<td>Personalizada</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Direcciones de acceso</h3>
+
+<ul>
+<li>Tienda: <code>http://localhost:8081</code></li>
+<li>Empresa HTTP: <code>http://localhost:8082</code></li>
+<li>Empresa HTTPS: <code>https://localhost:8443</code></li>
+</ul>
+
+<div class="success">
+<strong>Objetivos alcanzados:</strong>
+<ul>
+<li>Administración de varios contenedores con Docker Compose.</li>
+<li>Construcción de imágenes personalizadas mediante Dockerfile.</li>
+<li>Copia de archivos y configuraciones mediante COPY.</li>
+<li>Instalación y habilitación de módulos de Apache.</li>
+<li>Configuración de VirtualHosts.</li>
+<li>Configuración de conexiones HTTPS mediante SSL/TLS.</li>
+<li>Verificación y diagnóstico de servicios web.</li>
+</ul>
+</div>
+
+<h3>Consideraciones de seguridad</h3>
+
+<p>
+En esta práctica se copian certificados y claves privadas
+a una imagen Docker para facilitar el aprendizaje.
+En entornos reales no se recomienda incorporar claves privadas
+directamente a las imágenes, ya que pueden quedar expuestas
+en las capas de construcción y en los registros de imágenes.
+Se deben utilizar mecanismos de gestión de secretos y
+almacenamiento seguro de certificados.
+</p>
+
+</section>
+
+</main>
+</div>
+
+</body>
+</html>
