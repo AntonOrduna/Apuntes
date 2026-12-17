@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD3 - Práctica global de consultas SQL</title>
+    <link rel="stylesheet" href="../../css/estilos.css">
+</head>
+<body>
+<main class="content">
+
+    <h1 class="document-title">UD3 – Práctica global de consultas SQL</h1>
+    <p class="document-subtitle">Unidade didáctica: Consultas SQL</p>
+
+    <h2>1. Obxectivo da práctica</h2>
+
+    <p>
+        Nesta práctica desenvolverase unha base de datos relacional propia
+        sobre a que se realizarán diferentes consultas SQL, aplicando os
+        contidos traballados ao longo da unidade.
+    </p>
+
+    <p>
+        Traballarase coa selección e filtrado de rexistros, a ordenación
+        de resultados, as funcións de agregación, os agrupamentos, a
+        combinación de táboas, as subconsultas, a combinación de resultados
+        e a análise e optimización de consultas.
+    </p>
+
+    <p>
+        O obxectivo é demostrar a capacidade para formular consultas SQL
+        que respondan a diferentes necesidades de información, comprobar
+        os resultados obtidos e interpretar o funcionamento das consultas
+        realizadas.
+    </p>
+
+    <h2>2. Creación e preparación da base de datos</h2>
+
+    <p>
+        Crea unha base de datos relacional sobre unha temática da túa
+        elección. Podes escoller, por exemplo, unha biblioteca, unha
+        tenda, unha empresa, un centro deportivo ou calquera outro
+        ámbito que permita organizar información en varias táboas
+        relacionadas.
+    </p>
+
+    <div class="callout">
+        <strong>Importante:</strong>
+        Non se poderá utilizar directamente a base de datos empregada
+        nos apuntamentos. A base de datos deberá ser de creación propia
+        e ter unha temática e unha estrutura diferentes.
+    </div>
+
+    <p>Para preparar a base de datos deberás:</p>
+
+    <ul>
+        <li>Crear a base de datos e seleccionar o seu uso.</li>
+        <li>Deseñar e crear as táboas necesarias, establecendo as claves primarias e estranxeiras correspondentes.</li>
+        <li>Definir os tipos de datos e as restricións necesarias para garantir a coherencia da información.</li>
+        <li>Inserir datos de exemplo suficientes para poder realizar todas as consultas solicitadas.</li>
+    </ul>
+
+    <p>
+        A estrutura e os datos deberán permitir obter resultados
+        significativos en todos os bloques da práctica. Inclúe tamén
+        rexistros que permitan comprobar o comportamento das combinacións
+        externas e das consultas que buscan información sen correspondencia.
+    </p>
+
+    <h2>3. Desenvolvemento da práctica</h2>
+
+    <h3>Bloque 1. Consultas simples e filtrado</h3>
+
+    <ol>
+        <li>Realiza consultas que permitan mostrar diferentes columnas dunha ou varias táboas.</li>
+        <li>Obtén resultados sen rexistros duplicados mediante <code>DISTINCT</code>.</li>
+        <li>Aplica condicións de filtrado utilizando operadores de comparación e operadores lóxicos.</li>
+        <li>Utiliza os operadores <code>BETWEEN</code>, <code>IN</code> e <code>LIKE</code> para establecer diferentes condicións.</li>
+        <li>Realiza consultas que permitan localizar rexistros con valores nulos.</li>
+        <li>Ordena os resultados utilizando <code>ORDER BY</code> e limita o número de rexistros devoltos mediante <code>LIMIT</code>.</li>
+    </ol>
+
+    <h3>Bloque 2. Funcións de agregación e agrupamentos</h3>
+
+    <ol>
+        <li>Realiza consultas que utilicen as funcións <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> e <code>MAX</code>.</li>
+        <li>Agrupa os resultados utilizando <code>GROUP BY</code>.</li>
+        <li>Aplica condicións sobre os grupos mediante <code>HAVING</code>.</li>
+        <li>Combina funcións de agregación e agrupamentos coa ordenación dos resultados.</li>
+    </ol>
+
+    <h3>Bloque 3. Combinación de táboas</h3>
+
+    <ol>
+        <li>Realiza consultas que combinen información de dúas táboas relacionadas mediante <code>INNER JOIN</code>.</li>
+        <li>Realiza consultas que combinen información de tres ou máis táboas.</li>
+        <li>Utiliza <code>LEFT JOIN</code> para incluír tamén os rexistros da táboa da esquerda que non teñan correspondencia na outra táboa.</li>
+        <li>Utiliza <code>RIGHT JOIN</code> e compara os resultados cos obtidos mediante <code>LEFT JOIN</code>.</li>
+        <li>Realiza consultas que permitan localizar rexistros dunha táboa que non teñan correspondencia noutra táboa relacionada.</li>
+    </ol>
+
+    <h3>Bloque 4. Subconsultas</h3>
+
+    <ol>
+        <li>Realiza unha consulta que utilice unha subconsulta escalar nunha condición.</li>
+        <li>Utiliza unha subconsulta combinada cos operadores <code>IN</code> ou <code>NOT IN</code>.</li>
+        <li>Realiza unha consulta mediante <code>EXISTS</code> ou <code>NOT EXISTS</code>.</li>
+        <li>Utiliza unha subconsulta que inclúa unha función de agregación.</li>
+        <li>Realiza unha subconsulta correlacionada que dependa dos valores da consulta principal.</li>
+    </ol>
+
+    <h3>Bloque 5. Combinación de resultados</h3>
+
+    <ol>
+        <li>Realiza dúas consultas compatibles e combina os seus resultados mediante <code>UNION</code>.</li>
+        <li>Repite a operación utilizando <code>UNION ALL</code>.</li>
+        <li>Compara os resultados obtidos e explica a diferenza entre ambos os operadores.</li>
+        <li>Realiza unha consulta que permita obter resultados comúns ou diferenzas entre dous conxuntos de resultados. Podes utilizar <code>INTERSECT</code> ou <code>EXCEPT</code> se a versión do SGBD o permite, ou resolver a operación mediante outras consultas SQL.</li>
+    </ol>
+
+    <h3>Bloque 6. Optimización e análise de consultas</h3>
+
+    <ol>
+        <li>Selecciona unha consulta que combine varias táboas ou que utilice diferentes condicións de filtrado.</li>
+        <li>Analiza o seu plan de execución mediante <code>EXPLAIN</code>.</li>
+        <li>Identifica e explica a información máis relevante do plan: táboas consultadas, tipo de acceso, índices posibles, índice utilizado e número estimado de filas.</li>
+        <li>Comproba se existen índices que poidan mellorar a consulta e valora se sería conveniente crear algún novo.</li>
+        <li>Se realizas cambios nos índices, executa de novo <code>EXPLAIN</code> e compara os plans de execución antes e despois dos cambios.</li>
+        <li>Explica se os cambios realizados melloran o acceso aos datos e xustifica a túa conclusión a partir da información obtida.</li>
+    </ol>
+
+    <h2>4. Entrega e documentación</h2>
+
+    <p>
+        A entrega consistirá nun <strong>único documento PDF</strong>
+        que recolla o desenvolvemento completo da práctica.
+        Non se entregarán ficheiros SQL independentes nin capturas
+        de pantalla soltas.
+    </p>
+
+    <p>O documento deberá incluír os seguintes elementos:</p>
+
+    <ul>
+        <li><strong>Portada:</strong> nome e apelidos, curso e título da práctica.</li>
+        <li><strong>Deseño da base de datos:</strong> temática escollida, estrutura das táboas e relacións establecidas.</li>
+        <li><strong>Preparación dos datos:</strong> información suficiente para comprender os exemplos e os resultados das consultas.</li>
+        <li><strong>Desenvolvemento:</strong> todos os bloques e exercicios realizados, identificados e organizados.</li>
+        <li><strong>Consultas SQL:</strong> código completo de cada consulta executada.</li>
+        <li><strong>Capturas de pantalla:</strong> imaxes que permitan comprobar a execución das consultas e os resultados obtidos.</li>
+        <li><strong>Explicacións:</strong> breve descrición do obxectivo de cada consulta, dos operadores utilizados e da información que devolve.</li>
+        <li><strong>Análise:</strong> comparación dos resultados cando se solicite e interpretación dos plans de execución no bloque de optimización.</li>
+    </ul>
+
+    <div class="callout">
+        <strong>Importante:</strong>
+        As capturas deben permitir identificar claramente a consulta
+        executada e o resultado obtido. Non é suficiente con incluír
+        unicamente o código SQL ou unha imaxe dos resultados sen
+        explicación. Cada exercicio debe quedar documentado de maneira
+        que se poida comprobar o traballo realizado.
+    </div>
+
+    <h2>5. Consideracións finais</h2>
+
+    <ul>
+        <li>Todas as consultas deben estar correctamente executadas e adaptadas á estrutura real da base de datos creada.</li>
+        <li>Os datos inseridos deben permitir comprobar o funcionamento das consultas e obter resultados coherentes.</li>
+        <li>As explicacións deben estar redactadas coas propias palabras, demostrando que se comprende o funcionamento das consultas.</li>
+        <li>As capturas deben ser lexibles e mostrar a información necesaria para verificar o traballo.</li>
+        <li>O documento debe presentar unha estrutura ordenada, coidada e fácil de consultar.</li>
+        <li>O PDF deberá entregarse nun único ficheiro co seguinte nome: <code>UD3_Apelidos_Nome.pdf</code>.</li>
+    </ul>
+
+</main>
+</body>
+</html>
